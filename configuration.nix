@@ -86,6 +86,9 @@
   # Install firefox.
   programs.firefox.enable = true;
 
+  # Flatpak
+  services.flatpak.enable = true;
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
@@ -100,6 +103,7 @@
   cava
   vivaldi
   unzip
+  discord
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
