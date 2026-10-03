@@ -104,6 +104,13 @@
   vivaldi
   unzip
   discord
+  micro
+  gamemode
+  fastfetch
+  gnome-tweaks
+  gnome-extension-manager
+  vulkan-tools
+  mesa 
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -116,12 +123,25 @@
 
   # List services that you want to enable:
 
-    # NVIDIA драйверы
+    # --- Графика и NVIDIA ---
+  
+  # Явно указываем использование проприетарного драйвера NVIDIA
+  # В новых версиях NixOS videoDrivers может быть избыточным, 
+  # но оставим для совместимости со старыми скриптами запуска X11
   services.xserver.videoDrivers = [ "nvidia" ];
-  hardware.nvidia.open = false;  # Проприетарный драйвер (добавь эту строку!)
+
+  hardware.nvidia = {
+    modesetting.enable = true;      # Рекомендуется включить для лучшей работы с Wayland/X11
+    powerManagement.enable = false; # Опционально: экономия энергии ноутбуков (тебе не нужно, у тебя десктоп)
+    open = false;                   # Проприетарный драйвер
+    nvidiaSettings = true;          # Устанавливает nvidia-settings GUI
+    package = config.boot.kernelPackages.nvidiaPackages.stable; # Берем стабильную версию для текущего ядра
+  };
+
+  # Общая настройка графики (OpenGL/Vulkan)
   hardware.graphics = {
-    enable = true;
-    enable32Bit = true;  # для 32-бит игр в Steam
+    enable = true;        # Убираем mkForce, если не будет ошибок сборки
+    enable32Bit = true;   # Обязательно для Steam/Proton
   };
 
   # Steam для игр
@@ -174,6 +194,17 @@
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
+  };
+
+  environment.shellAliases = {
+    conf = "sudo nano /etc/nixos/configuration.nix";
+    catconf = "sudo cat /etc/nixos/configuration.nix";
+    flake = "sudo nano /etc/nixos/flake.nix";
+    catflake = "sudo cat /etc/nixos/flake.nix";
+    rebuild = "sudo nixos-rebuild switch --flake /etc/nixos";
+    flake-update = "cd /etc/nixos && sudo nix flake update";
+    cleanup = "sudo nix-collect-garbage -d";    
+    ll = "ls -l";
   };
 
   services.zapret-discord-youtube = {
