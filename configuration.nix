@@ -77,7 +77,9 @@
   users.users."sincore" = {
     isNormalUser = true;
     description = "Sincore";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "podman" ];
+    subUidRanges = [ { startUid = 100000; count = 65536; } ];
+    subGidRanges = [ { startGid = 100000; count = 65536; } ];
     packages = with pkgs; [
     #  thunderbird
     ];
@@ -88,6 +90,15 @@
 
   # Flatpak
   services.flatpak.enable = true;
+
+  # Включение самой оболочки Fish
+  programs.fish.enable = true;
+
+  # Установка Fish в качестве оболочки для вашего пользователя
+  users.users.sincore = {
+  shell = pkgs.fish;
+  };
+
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
@@ -110,7 +121,13 @@
   gnome-tweaks
   gnome-extension-manager
   vulkan-tools
-  mesa 
+  mesa
+  heroic
+  ptyxis
+  pkgs.cloudflare-warp
+  qbittorrent
+  winetricks
+  distrobox 
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -142,6 +159,13 @@
   hardware.graphics = {
     enable = true;        # Убираем mkForce, если не будет ошибок сборки
     enable32Bit = true;   # Обязательно для Steam/Proton
+  };
+
+  # Включаем Podman с поддержкой Docker-совместимости.
+  # Это нужно, так как Distrobox использует Podman для управления контейнерами.
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
   };
 
   # Steam для игр
@@ -207,9 +231,12 @@
     ll = "ls -l";
   };
 
+  #WARP
+  services.cloudflare-warp.enable = true;
+
+  #ZAPRET
   services.zapret-discord-youtube = {
-    enable = true;
-    
+    enable = true;    
     # Название конфигурации. 
     # Доступные варианты смотри в README проекта, но "general(ALT)" обычно лучший старт.
     configName = "general(ALT)"; 
@@ -224,3 +251,4 @@
   system.stateVersion = "26.05"; # Did you read the comment?
 
 }
+

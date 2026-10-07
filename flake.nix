@@ -26,7 +26,7 @@
           ./configuration.nix
           
           # 2. Модуль zapret из внешнего источника
-          zapret-discord-youtube.nixosModules.default
+          zapret-discord-youtube.nixosModules.withTestTools
         ];
         
       };
