@@ -1,34 +1,63 @@
 {
-  description = "NixOS config with Zapret";
+  description = "NixOS config with Zapret and Home Manager";
 
   inputs = {
-    # Используем официальный стабильный канал NixOS 26.05
+    # Официальный стабильный канал NixOS 26.05
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    
-    # Подключаем репозиторий с готовым модулем zapret
+
+    # Модуль Zapret
     zapret-discord-youtube.url = "github:kartavkun/zapret-discord-youtube";
+
+    # Home Manager (релиз для 26.05)
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # nix-flatpak для декларативной установки Flatpak-приложений
+    nix-flatpak.url = "github:gmodena/nix-flatpak";
   };
 
-  outputs = { self, nixpkgs, zapret-discord-youtube }: 
+  outputs = { self, nixpkgs, home-manager, zapret-discord-youtube, nix-flatpak, ... }@inputs:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
-      
-      # Имя твоего компьютера (должно совпадать с hostname в configuration.nix или командой hostnamectl)
-      hostname = "nixos"; 
+      hostname = "nixos";
     in
     {
       nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {
-        system = system;
-        
+        inherit system;
+
         modules = [
-          # 1. Твой основной конфиг
+          # 1. Основной конфиг системы
           ./configuration.nix
-          
-          # 2. Модуль zapret из внешнего источника
+
+          # 2. Модуль Zapret + его настройки
           zapret-discord-youtube.nixosModules.withTestTools
+          {
+            services.zapret-discord-youtube = {
+              enable = true;
+              configName = "general(ALT)";
+              gameFilter = "null";
+            };
+          }
+
+          # 3. Home Manager как модуль NixOS
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup";
+
+            # Подключаем модуль nix-flatpak внутрь Home Manager,
+            # чтобы опция services.flatpak была доступна в home.nix
+            home-manager.sharedModules = [
+              nix-flatpak.homeManagerModules.nix-flatpak
+            ];
+
+            home-manager.users.sincore = import ./home.nix;
+            home-manager.extraSpecialArgs = { inherit inputs; };
+          }
         ];
-        
       };
     };
 }
