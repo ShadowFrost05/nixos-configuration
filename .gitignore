@@ -1,0 +1,10 @@
+# Результаты сборки Nix
+result
+result-*
+
+# Бэкапы Home Manager
+*.backup
+*.backup.*
+
+# Прочее
+.DS_Store
