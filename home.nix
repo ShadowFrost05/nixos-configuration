@@ -36,6 +36,10 @@
       flake-update = "cd /etc/nixos && sudo nix flake update";
       cleanup = "sudo nix-collect-garbage -d";
       home-m = "sudo micro /etc/nixos/home.nix";
+      cathome = "sudo cat /etc/nixos/home.nix";
+      warpc = "warp-cli connect";
+      warpd = "warp-cli disconnect";
+      warps = "warp-cli status";
       ll = "ls -l";
     };
 

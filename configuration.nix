@@ -137,13 +137,14 @@
     winetricks
     distrobox
     mangohud
+    libreoffice-fresh
   ];
 
   # --- Обслуживание Nix ---
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 14d";
+    options = "--delete-older-than 7d";
   };
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
